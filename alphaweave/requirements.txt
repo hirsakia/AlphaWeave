@@ -1,0 +1,13 @@
+requests
+lxml
+pandas
+numpy
+yfinance
+torch
+transformers
+bitsandbytes
+accelerate
+pytest
+scipy
+sentencepiece
+matplotlib

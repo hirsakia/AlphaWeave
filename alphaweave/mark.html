@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The links in dispute</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2de;--a:#1d6fd0;--b:#c2570c;--ma:#d9e8fb;--mb:#fde3d1}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121212;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#303030;--a:#6db0f5;--b:#f2935a;--ma:#1c3350;--mb:#4a2a17}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:28px 20px 60px}h1{font-size:25px;line-height:1.3;margin:0 0 18px;font-weight:600;letter-spacing:-.01em}
+.top{display:flex;justify-content:space-between;gap:16px;color:var(--soft);font-size:15px;margin-bottom:8px}.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:28px}.bar i{display:block;height:100%;background:var(--a);width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}.a{color:var(--a)}.b{color:var(--b)}mark{color:inherit;border-radius:3px;padding:0 2px}mark.a{background:var(--ma)}mark.b{background:var(--mb)}
+details{margin-top:14px}summary{cursor:pointer;color:var(--a);padding:6px 0}#more_text h2{font-size:15px;margin:18px 0 6px;font-weight:600}#more_text p{font-size:15px;margin:0 0 10px;color:var(--soft)}.hint{color:var(--soft);font-size:15px;margin:12px 0 0}a{color:var(--a)}.row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+button{font:inherit;padding:12px 22px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:48px}button:hover,button:focus-visible{border-color:var(--a);outline:none}
+.big{flex:1 1 150px;font-weight:600}.on{border-color:var(--a);background:var(--ma)}kbd{font:inherit;font-size:14px;color:var(--soft);margin-left:6px}pre{white-space:pre-wrap;word-break:break-all;font-size:14px;line-height:1.5;margin:0}
+</style></head><body><main>
+<div class="top"><span id="where"></span><span id="done"></span></div><div class="bar"><i id="bar"></i></div>
+<section id="ask"><h1 id="q"></h1><div class="card" id="text"></div><p class="hint" id="we"></p>
+<details id="det"><summary>More from the filings<kbd>M</kbd></summary><div id="more_text"></div></details>
+<div class="row"><button class="big" id="y">Yes<kbd>Y</kbd></button><button class="big" id="n">No<kbd>N</kbd></button></div>
+<div class="row"><button id="back">Back<kbd>←</kbd></button><button id="next">Skip<kbd>→</kbd></button><button id="end">Finish</button></div>
+<p class="hint">Yes = the first company makes, sells or provides something to the second. No = anything else: a lender, an owner, a competitor, a link that has ended, a different company with a similar name, or it isn't stated. Judge by the text, not by what you know. Your marks are kept in this browser.</p></section>
+<section id="fin" hidden><h1 id="sum"></h1><p class="hint" id="opt"></p><div class="row"><button class="big" id="save">1. Save the marks</button><button id="more">Go on marking</button></div>
+<p class="hint" id="saved">It saves alphaweave_marks.csv in your Downloads folder.</p>
+<h1 style="margin-top:32px;font-size:20px">2. Paste this in your Mac's Terminal</h1><div class="card"><pre id="cmd">__COMMAND__</pre></div>
+<div class="row"><button id="copy">Copy the command</button></div><p class="hint">It prints who was right. Paste that into our chat.</p></section>
+</main><script>
+const D=__DATA__,NEED=__NEED__,$=i=>document.getElementById(i),KEY="alphaweave disputes "+D.map(d=>d.n).join(" ");let at=0;
+try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");D.forEach(d=>{if(s[d.n])d.m=s[d.n]})}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(D.filter(d=>d.m).map(d=>[d.n,d.m]))))}catch(e){}};
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DULL=/^(inc|corp|co|ltd|plc|the|and|of|group|holdings?|company|companies|corporation|limited|technolog(y|ies)|systems?|international|industries|solutions|services|energy|global|american|united|national|first|electronics|semiconductor|financial|bank|new|de)$/i;
+const words=s=>s.split(/[^\p{L}\p{N}&.']+/u).map(w=>w.replace(/[.']+$/,"")).filter(w=>w.length>2&&!DULL.test(w)&&/^[\p{Lu}\p{N}]/u.test(w));
+const pat=w=>w.length?new RegExp("(?<![\\p{L}\\p{N}])("+w.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![\\p{L}\\p{N}])","giu"):null;
+function paint(t,a,b){const H=[];[[a,"a"],[b,"b"]].forEach(([p,k])=>{if(p)for(const m of t.matchAll(p))H.push([m.index,m.index+m[0].length,k])});H.sort((x,y)=>x[0]-y[0]);let o="",i=0;for(const[s,e,k]of H){if(s<i)continue;o+=esc(t.slice(i,s))+`<mark class="${k}">${esc(t.slice(s,e))}</mark>`;i=e}return o+esc(t.slice(i))}
+function show(){const d=D[at],a=pat(words(d.s)),b=pat(words(d.c)),ha=!!a&&d.text.search(a)>=0,hb=!!b&&d.text.search(b)>=0,part=at<NEED?D.slice(0,NEED):D.slice(NEED),left=part.filter(x=>!x.m).length;$("ask").hidden=false;$("fin").hidden=true;
+$("where").textContent=at<NEED?`Link ${at+1} of ${NEED}`:`Optional link ${at-NEED+1} of ${D.length-NEED}`;$("done").textContent=`${part.length-left} marked`;$("bar").style.width=100*(part.length-left)/part.length+"%";
+$("q").innerHTML=`Does this say that <span class="a">${esc(d.s)}</span> supplies <span class="b">${esc(d.c)}</span>?`;$("text").innerHTML=paint(d.text,a,b);
+$("we").innerHTML=`“We” and “our” mean <b class="${d.f=="c"?"b":"a"}">${esc(d.f=="c"?d.c:d.s)}</b>, whose report this is.`+` <a href="${esc(d.url)}" target="_blank" rel="noopener">Open the filing</a>`;
+$("det").open=false;$("det").hidden=!d.more;$("more_text").innerHTML=(d.more||"").split("\n").filter(l=>l.trim()).map(l=>l.startsWith("- ")?`<p>${paint(l.slice(2),a,b)}</p>`:`<h2>${esc(l.replace(/:$/,""))}</h2>`).join("");
+$("y").classList.toggle("on",d.m=="y");$("n").classList.toggle("on",d.m=="n")}
+function finish(){const m=D.slice(0,NEED).filter(d=>d.m).length,x=D.slice(NEED).filter(d=>d.m).length,o=D.length-NEED;$("ask").hidden=true;$("fin").hidden=false;$("where").textContent="";$("done").textContent=`${m+x} marked`;$("bar").style.width=100*m/Math.max(1,NEED)+"%";
+$("sum").textContent=m<NEED?`${m} of ${NEED} marked. It works with fewer, but the answer gets less sure.`:x<o?`Done. These ${NEED} settle which one is better.`:"Everything is marked.";$("opt").textContent=m==NEED&&x<o?`${o-x} more are optional. They give the exact accuracy for your CV, and show whether the looking up itself is what helps.`:"";$("more").textContent=m==NEED?"Mark the optional ones":"Go on marking";$("more").hidden=m==NEED&&x==o}
+function step(k){at+=k;if(at<0)at=0;if(at>=D.length){finish();at=D.length-1}else show()}
+function mark(v){D[at].m=v;keep();if(at==NEED-1||at==D.length-1){finish();if(at<D.length-1)at++}else step(1)}
+$("y").onclick=()=>mark("y");$("n").onclick=()=>mark("n");$("back").onclick=()=>step(-1);$("next").onclick=()=>step(1);$("end").onclick=finish;$("more").onclick=()=>{const i=D.findIndex(d=>!d.m);at=i<0?0:i;show()};
+document.addEventListener("keydown",e=>{if(e.metaKey||e.ctrlKey||e.altKey||$("ask").hidden)return;const k=e.key.toLowerCase();if(k=="y"||k=="n"){e.preventDefault();mark(k)}else if(k=="m")$("det").open=!$("det").open;else if(k=="arrowleft")step(-1);else if(k=="arrowright")step(1)});
+$("save").onclick=()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"',t="\ufeffn,correct (y/n),claim\r\n"+D.filter(d=>d.m).map(d=>[d.n,d.m,q(d.s+" supplies "+d.c)].join(",")).join("\r\n")+"\r\n",l=document.createElement("a");l.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));l.download="alphaweave_marks.csv";document.body.append(l);l.click();l.remove();$("saved").textContent="Saved to your Downloads folder. Now step 2."};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("cmd").textContent);$("copy").textContent="Copied"}catch(e){getSelection().selectAllChildren($("cmd"));$("copy").textContent="Selected: press ⌘C"}};
+const f=D.findIndex(d=>!d.m);at=f<0?0:f;if(f<0||f==NEED)finish();else show();
+</script></body></html>

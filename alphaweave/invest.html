@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaWeave investor</title>
+<style>
+:root{color-scheme:light;--bg:#f7f7f5;--card:#fff;--ink:#191919;--soft:#5f5f5f;--line:#e2e2de;--s1:#257de0;--s2:#f47230;--s3:#00b894}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#303030;--s1:#338ced;--s2:#e76624;--s3:#00a888}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--card:#191919;--ink:#efefef;--soft:#a3a3a3;--line:#303030;--s1:#338ced;--s2:#e76624;--s3:#00a888}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:40px 20px 80px}h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:20px;margin:40px 0 10px}
+p{margin:0 0 12px;max-width:70ch}.soft{color:var(--soft)}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}.scroll{overflow-x:auto}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{fill:var(--soft);font-size:13px}svg text.end{fill:var(--ink)}.g{stroke:var(--line);stroke-width:1}.l{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.x{stroke:var(--soft);stroke-width:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 10px;font-size:15px}.key{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+#tip{min-height:24px;font-size:15px;color:var(--soft);margin-top:8px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--soft);font-weight:500;border-top:0}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tick{color:var(--soft);font-size:14px;margin-left:6px}a{color:var(--s1)}
+</style></head><body><main>
+<h1>Buying the suppliers of rising companies</h1>
+<p class="soft">Every month: see which companies rose the most, and buy the fifth of the suppliers whose customers did best. Equal parts, one day later, 0.1% cost for each trade.</p>
+<section id="past"><h2 id="t"></h2><div class="card"><div class="legend" id="legend"></div><svg id="c" role="img" aria-label="Growth of 10,000 dollars"></svg><div id="tip" aria-live="polite"></div></div>
+<p style="margin-top:16px" id="edge"></p><div class="card scroll"><table><thead><tr><th></th><th class="n">A year, after costs</th><th class="n">Sharpe ratio</th><th class="n">Worst drop</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="soft" style="margin-top:12px">Beating the S&amp;P 500 proves little here: the list holds companies that are still around today, so it leans towards winners. The fair comparison is with all suppliers, which lean the same way.</p></section>
+<h2>Since it was written down</h2><p id="live"></p>
+<h2>This month's list</h2><p class="soft" id="day"></p>
+<div class="card scroll"><table><thead><tr><th>Supplier</th><th>Its customers, last month against the S&amp;P 500</th><th>Supplies</th></tr></thead><tbody id="now"></tbody></table></div>
+<p class="soft" style="margin-top:28px">Made with AlphaWeave. A language model read the links, so one can be wrong: open the filing. This is a research result, not investment advice.</p>
+</main><script>
+const D=__DATA__,$=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),pc=(x,d=0)=>(x<0?"−":"+")+Math.abs(100*x).toFixed(d)+"%",usd=x=>"$"+Math.round(x).toLocaleString("en-US"),C=["--s1","--s2","--s3"];
+$("past").hidden=!D.lines.length;
+if(D.lines.length){$("t").textContent=`What $10,000 became, ${D.days[0].slice(0,4)} to ${D.days.at(-1).slice(0,4)}`;
+$("legend").innerHTML=D.lines.map((l,i)=>`<span><span class="key" style="background:var(${C[i]})"></span>${esc(l.name)}</span>`).join("");
+const W=Math.max(300,Math.min(940,$("c").parentNode.clientWidth-38)),H=W<600?280:380,L=58,R=70,T=14,B=30,n=D.days.length,all=D.lines.flatMap(l=>l.v),lo=Math.log(Math.min(...all)*.97),hi=Math.log(Math.max(...all)*1.03),X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(Math.log(v)-lo)/(hi-lo));let s="";
+const nice=[];for(let e=2;e<8;e++)for(const m of [1,1.5,2,3,5,7])nice.push(m*10**e);let ticks=nice.filter(v=>Math.log(v)>lo&&Math.log(v)<hi);if(ticks.length<3)ticks=[...new Set(Array.from({length:4},(_,i)=>Math.round(Math.exp(lo+(hi-lo)*(i+.5)/4)/500)*500))];
+for(const v of ticks)s+=`<line class="g" x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${usd(v)}</text>`;
+let last=-99;D.days.forEach((d,i)=>{if(i&&d.slice(0,4)!=D.days[i-1].slice(0,4)&&X(i)-last>44){last=X(i);s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${d.slice(0,4)}</text>`}});
+D.lines.forEach((l,i)=>s+=`<path class="l" style="stroke:var(${C[i]})" d="M${l.v.map((v,j)=>X(j).toFixed(1)+" "+Y(v).toFixed(1)).join("L")}"/>`);
+const ends=D.lines.map((l,i)=>({i,v:l.v.at(-1),y:Y(l.v.at(-1))})).sort((a,b)=>a.y-b.y);for(let k=1;k<ends.length;k++)ends[k].y=Math.max(ends[k].y,ends[k-1].y+17);
+for(const e of ends)s+=`<circle cx="${X(n-1)}" cy="${Y(e.v)}" r="4" style="fill:var(${C[e.i]});stroke:var(--card);stroke-width:2"/><text class="end" x="${W-R+10}" y="${e.y+4}">${usd(e.v)}</text>`;
+$("c").setAttribute("viewBox",`0 0 ${W} ${H}`);$("c").innerHTML=s+`<line class="x" id="x" y1="${T}" y2="${H-B}" visibility="hidden"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="hit"/>`;
+const show=e=>{const b=$("c").getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.round(((e.clientX-b.left)*W/b.width-L)/(W-L-R)*(n-1))));$("x").setAttribute("x1",X(i));$("x").setAttribute("x2",X(i));$("x").setAttribute("visibility","visible");$("tip").textContent=D.days[i]+":  "+D.lines.map(l=>`${l.name} ${usd(l.v[i])}`).join("  ·  ")};
+$("hit").addEventListener("pointermove",show);$("hit").addEventListener("pointerdown",show);$("tip").textContent="Move over the chart to see the values on a day.";
+const [g,a,b]=D.edge;$("edge").innerHTML=`<b>What the picking adds to simply owning all suppliers: ${pc(g/100,1)} a year</b> (95% range ${pc(a/100,1)} to ${pc(b/100,1)}, ${D.months} months). ${a>0?"That is more than luck explains.":b<0?"That is worse than no picking.":"Zero is inside that range, so this could be luck."} With the customers swapped for random companies of the same industry, ${D.luck}% of the tries did at least as well.`;
+$("rows").innerHTML=D.rows.map(r=>`<tr><td>${esc(r[0])}</td>${r.slice(1).map(x=>`<td class="n">${esc(x).replace("-","−")}</td>`).join("")}</tr>`).join("")}
+$("live").textContent=D.live?`${D.live.lists} list${D.live.lists>1?"s":""} since ${D.live.since}: ${pc(D.live.rise,1)}. All suppliers: ${pc(D.live.all,1)}. S&P 500: ${pc(D.live.market,1)}. These lists were saved before the prices were known.`:"The first list has just been saved. Run this once a month, and an honest record grows here.";
+$("day").textContent=`${D.now.length} suppliers, prices of ${D.day}. The ones whose customers rose the most come first.`;
+$("now").innerHTML=D.now.map(n=>`<tr><td><b>${esc(n.name)}</b><span class="tick">${esc(n.symbol)}</span></td><td>${n.customers.map(c=>`${esc(c[0])} ${pc(c[1])}`).join(", ")}</td><td>${esc(n.what)}${/^https:/.test(n.url)?` <a href="${esc(n.url)}" target="_blank" rel="noopener">filing</a>`:""}</td></tr>`).join("");
+</script></body></html>
